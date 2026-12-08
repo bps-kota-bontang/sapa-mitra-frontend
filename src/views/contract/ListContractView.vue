@@ -122,6 +122,17 @@
           </el-space>
         </template>
       </el-table-column>
+      <el-table-column column-key="telecomPackage" label="Paket Data/Pulsa" :filters="[
+        { text: 'Hanya Ada 1', value: 'ONE' },
+        { text: 'Lebih dari 1', value: 'MULTIPLE' },
+        { text: 'Tidak Ada', value: 'NONE' },
+      ]" :filter-method="filterTelecomPackage">
+        <template #default="scope">
+          <el-tag :type="telecomPackageTagType(scope.row)" effect="dark">
+            {{ telecomPackageLabel(scope.row) }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column column-key="hasSpecial" label="Khusus" :filters="[
         { text: 'Ada', value: true },
         { text: 'Tidak Ada', value: false },
@@ -276,7 +287,7 @@ import { formatCurrency } from "@/utils/currency";
 import type { Contract } from "@/types/contract";
 import { usePagerCount } from "@/utils/pagination";
 import { createSortState, sortRows, toSortState } from "@/utils/sort";
-import { createInitialFilter } from "@/types/filter";
+import { createInitialFilter, type TelecomPackageStatus } from "@/types/filter";
 import Handlebars, { type HelperOptions } from "handlebars";
 import html2pdf from "html2pdf.js/src";
 import contractTemplate from "@/templates/contract.html?raw";
@@ -506,6 +517,12 @@ const paginatedData = computed(() => {
     });
   }
 
+  if (filter.value.telecomPackage?.length) {
+    paginatedData = paginatedData.filter((item) =>
+      filter.value.telecomPackage?.includes(getTelecomPackageStatus(item))
+    );
+  }
+
   if (search.value) {
     paginatedData = paginatedData.filter(
       (data: any) =>
@@ -565,6 +582,10 @@ const handleFilterChange = (newFilters: any) => {
 
   if (newFilters.hasSpecial) {
     filter.value.hasSpecial = newFilters.hasSpecial
+  }
+
+  if (newFilters.telecomPackage) {
+    filter.value.telecomPackage = newFilters.telecomPackage
   }
 
   if (newFilters.activityIds) {
@@ -681,7 +702,8 @@ const clearFilter = () => {
     status: [],
     safe: [],
     total: [],
-    hasSpecial: []
+    hasSpecial: [],
+    telecomPackage: []
   }
 };
 
@@ -723,6 +745,29 @@ const filterSafe = (value: boolean, row: any) => {
 
 const filterHasSpecial = (value: boolean, row: any) => {
   return row.hasSpecial === value;
+};
+
+const getTelecomPackageStatus = (row: Contract): TelecomPackageStatus => {
+  const count = row.activities.filter((activity) => activity.hasTelecom).length;
+  if (count === 0) return "NONE";
+  return count === 1 ? "ONE" : "MULTIPLE";
+};
+
+const telecomPackageLabel = (row: Contract) => {
+  const status = getTelecomPackageStatus(row);
+  if (status === "ONE") return "Hanya Ada 1";
+  if (status === "MULTIPLE") return "Lebih dari 1";
+  return "Tidak Ada";
+};
+
+const telecomPackageTagType = (row: Contract) => {
+  const status = getTelecomPackageStatus(row);
+  if (status === "MULTIPLE") return "danger";
+  return status === "ONE" ? "success" : "info";
+};
+
+const filterTelecomPackage = (value: TelecomPackageStatus, row: Contract) => {
+  return getTelecomPackageStatus(row) === value;
 };
 
 const filterStatus = (value: string, row: any) => {

@@ -49,8 +49,12 @@
                 message: 'Telekomunikasi perlu terisi',
                 trigger: 'change',
             }">
-                <el-switch v-model="form.hasTelecom" active-text="Ya" inactive-text="Tidak" active-value="true"
-                    inactive-value="false" />
+                <el-switch v-model="form.hasTelecom" active-text="Ya" inactive-text="Tidak" :active-value="true"
+                    :inactive-value="false" />
+            </el-form-item>
+            <el-form-item label="Nilai Paket Data/Pulsa (Rp)">
+                <el-input v-model="form.telecomValue" :formatter="formatNumber" :parser="formatParserNumber"
+                    :disabled="!form.hasTelecom" placeholder="Masukkan Nilai Paket Data/Pulsa" />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -78,6 +82,7 @@ const initialState = {
     volume: "",
     rate: "",
     hasTelecom: false,
+    telecomValue: 0,
 };
 
 const rules = reactive<FormRules<any>>({
@@ -188,6 +193,7 @@ watch(() => props.isShow, async (isShow) => {
         form.volume = data.volume
         form.rate = data.rate
         form.hasTelecom = data.hasTelecom
+        form.telecomValue = data.telecomValue ?? 0
     }
 }, { immediate: true });
 

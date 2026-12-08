@@ -11,7 +11,8 @@ export type Contract = {
   number: string;
   period: YearMonth;
   authority: Authority;
-  partner: Pick<Partner, "name" | "nik" | "address"> & Document;
+  partner: Pick<Partner, "name" | "nik" | "address" | "phoneNumber"> &
+    Document & { _id: string };
   activities: (Pick<Activity, "code" | "name" | "unit" | "category"> & {
     startDate: Date;
     endDate: Date;
@@ -20,6 +21,8 @@ export type Contract = {
     total: number;
     createdBy: Team;
     status: StatusContract;
+    hasTelecom: boolean;
+    telecomValue?: number | null;
     _id: string;
   })[];
   hasSpecial: boolean;

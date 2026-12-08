@@ -9,6 +9,9 @@
     <el-form-item required label="Alamat" prop="address">
       <el-input v-model="form.address" placeholder="Masukkan Alamat Partner" />
     </el-form-item>
+    <el-form-item label="Nomor HP" prop="phoneNumber">
+      <el-input v-model="form.phoneNumber" type="tel" placeholder="Masukkan Nomor HP Partner" />
+    </el-form-item>
     <el-form-item required label="Nomor Rekening" prop="accountNumber">
       <el-input v-model="form.accountNumber" placeholder="Masukkan Nomor Rekening Partner" />
     </el-form-item>
@@ -72,6 +75,7 @@ const initialState = {
   name: "",
   nik: "",
   address: "",
+  phoneNumber: "",
   accountNumber: "",
   year: "",
 };
@@ -101,7 +105,10 @@ const submit = async (formEl: FormInstance | undefined) => {
     }
 
     try {
-      const { data, message } = await createPartner(form);
+      const { data, message } = await createPartner({
+        ...form,
+        phoneNumber: form.phoneNumber.trim() || null,
+      });
       feedback.value = {
         title: "Success",
         message: message,

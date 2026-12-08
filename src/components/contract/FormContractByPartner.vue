@@ -87,6 +87,7 @@ const initialState = {
       volume: "",
       rate: "",
       hasTelecom: false,
+      telecomValue: 0,
     },
   ],
 };
@@ -160,6 +161,7 @@ const addActivity = () => {
     volume: "",
     rate: "",
     hasTelecom: false,
+    telecomValue: 0,
   });
 };
 

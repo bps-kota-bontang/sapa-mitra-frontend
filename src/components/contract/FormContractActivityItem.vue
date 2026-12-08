@@ -51,8 +51,12 @@
       message: 'Telekomunikasi perlu terisi',
       trigger: 'change',
     }">
-      <el-switch v-model="props.activity.hasTelecom" active-value="true" inactive-value="false" active-text="Ya"
+      <el-switch v-model="props.activity.hasTelecom" :active-value="true" :inactive-value="false" active-text="Ya"
         inactive-text="Tidak" />
+    </el-form-item>
+    <el-form-item label="Nilai Paket Data/Pulsa (Rp)" :prop="getProp('telecomValue')">
+      <el-input v-model="props.activity.telecomValue" :formatter="formatNumber" :parser="formatParserNumber"
+        :disabled="!props.activity.hasTelecom" placeholder="Masukkan Nilai Paket Data/Pulsa" />
     </el-form-item>
     <template #footer>
       <el-button type="danger" @click="$emit('remove')">Hapus Kegiatan</el-button>

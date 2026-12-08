@@ -39,8 +39,12 @@
     </el-form-item>
 
     <el-form-item required label="Paket Data/Pulsa" prop="activity.hasTelecom">
-      <el-switch v-model="form.activity.hasTelecom" active-value="true" inactive-value="false" active-text="Ya"
+      <el-switch v-model="form.activity.hasTelecom" :active-value="true" :inactive-value="false" active-text="Ya"
         inactive-text="Tidak" />
+    </el-form-item>
+    <el-form-item label="Nilai Paket Data/Pulsa (Rp)" prop="activity.telecomValue">
+      <el-input v-model="form.activity.telecomValue" :formatter="formatNumber" :parser="formatParserNumber"
+        :disabled="!form.activity.hasTelecom" placeholder="Masukkan Nilai Paket Data/Pulsa" />
     </el-form-item>
 
     <el-card shadow="never">
@@ -145,6 +149,7 @@ const initialState = {
     endDate: "",
     rate: "",
     hasTelecom: false,
+    telecomValue: 0,
   },
   contract: {
     period: "",
@@ -268,7 +273,8 @@ const syncContract = async () => {
     form.activity.startDate = data.activity.startDate;
     form.activity.endDate = data.activity.endDate;
     form.activity.rate = String(data.activity.rate);
-    form.activity.hasTelecom = String(data.activity.hasTelecom) as any;
+    form.activity.hasTelecom = data.activity.hasTelecom;
+    form.activity.telecomValue = data.activity.telecomValue ?? 0;
     form.partners = data.partners.map((item: any) => ({
       partnerId: item.partnerId,
       volume: String(item.volume),
@@ -280,7 +286,7 @@ const syncContract = async () => {
     if (!data.consistent) {
       ElNotification({
         title: "Warning",
-        message: "Rate, tanggal, atau paket data berbeda antar mitra. Nilai mitra pertama dipakai dan akan diterapkan ke semua mitra.",
+        message: "Rate, tanggal, status paket data, atau nilainya berbeda antar mitra. Nilai mitra pertama dipakai dan akan diterapkan ke semua mitra.",
         type: "warning",
         duration: 0,
       });

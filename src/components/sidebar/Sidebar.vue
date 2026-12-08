@@ -19,6 +19,11 @@
       <el-menu-item v-if="['ANGGOTA'].includes(user.position) || ['TU'].includes(user.team)" index="/spk/buat"><router-link
           to="/spk/buat" class="menu-link">Buat SPK</router-link></el-menu-item>
     </el-sub-menu>
+    <el-menu-item index="/paket-data-pulsa">
+      <router-link to="/paket-data-pulsa" class="menu-link">
+        <el-icon><Memo /></el-icon><span>Paket Data/Pulsa</span>
+      </router-link>
+    </el-menu-item>
     <el-sub-menu index="2">
       <template #title>
         <el-icon>

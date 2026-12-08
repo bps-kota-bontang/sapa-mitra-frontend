@@ -3,6 +3,16 @@ import type { NavigationGuardNext, RouteLocationNormalized } from "vue-router";
 
 const contractRoutes = [
   {
+    path: "/paket-data-pulsa",
+    name: "listTelecomPackages",
+    component: () => import("@/views/contract/ListTelecomPackageView.vue"),
+    meta: {
+      layout: "LayoutDashboard",
+      requiresAuth: true,
+      title: "Paket Data/Pulsa",
+    },
+  },
+  {
     path: "/spk",
     meta: {
       layout: "LayoutDashboard",

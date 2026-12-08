@@ -10,6 +10,9 @@
             <el-form-item required label="Alamat" prop="address">
                 <el-input v-model="form.address" placeholder="Masukkan Alamat Mitra" />
             </el-form-item>
+            <el-form-item label="Nomor HP" prop="phoneNumber">
+                <el-input v-model="form.phoneNumber" type="tel" placeholder="Masukkan Nomor HP Mitra" />
+            </el-form-item>
             <el-form-item required label="Nomor Rekening" prop="accountNumber">
                 <el-input v-model="form.accountNumber" placeholder="Masukkan Nomor Rekening" />
             </el-form-item>
@@ -37,6 +40,7 @@ const initialState = {
     name: "",
     nik: "",
     address: "",
+    phoneNumber: "",
     accountNumber: "",
     year: "",
 };
@@ -113,7 +117,10 @@ const update = async (formEl: FormInstance | undefined) => {
         }
 
         try {
-            const { data, message } = await updatePartner(props.id, form);
+            const { data, message } = await updatePartner(props.id, {
+                ...form,
+                phoneNumber: form.phoneNumber.trim() || null,
+            });
             feedback.value = {
                 title: "Success",
                 message: message,
@@ -140,6 +147,7 @@ watch(() => props.id, async (newId) => {
         form.name = data.name;
         form.nik = data.nik;
         form.address = data.address;
+        form.phoneNumber = data.phoneNumber ?? "";
         form.accountNumber = data.accountNumber;
         form.year = data.year;
     }

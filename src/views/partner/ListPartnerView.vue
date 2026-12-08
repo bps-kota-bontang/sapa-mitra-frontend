@@ -28,6 +28,7 @@
       <el-table-column label="Nama" sortable="custom" prop="name" />
       <el-table-column label="NIK" prop="nik" />
       <el-table-column label="Alamat" prop="address" />
+      <el-table-column label="Nomor HP" prop="phoneNumber" />
       <el-table-column label="Nomor Rekening" prop="accountNumber" :filters="[
         { text: 'Ada', value: true },
         { text: 'Tidak Ada', value: false },

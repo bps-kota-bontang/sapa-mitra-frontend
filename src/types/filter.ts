@@ -1,3 +1,5 @@
+export type TelecomPackageStatus = "NONE" | "ONE" | "MULTIPLE";
+
 export type Filter = {
   activityIds?: string[];
   period?: string[];
@@ -7,6 +9,7 @@ export type Filter = {
   category?: string[];
   isSpecial?: boolean[];
   hasSpecial?: boolean[];
+  telecomPackage?: TelecomPackageStatus[];
   total?: boolean[];
   year?: string[];
   pok?: boolean[];
@@ -24,6 +27,7 @@ const initialFilterConfig: Record<FilterType, Partial<Filter>> = {
     safe: [],
     total: [],
     hasSpecial: [],
+    telecomPackage: [],
   },
   activity: { team: [], category: [], isSpecial: [], mainActivityId: [] },
   output: { year: [] },
