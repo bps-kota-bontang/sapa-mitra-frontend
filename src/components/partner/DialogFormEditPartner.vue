@@ -13,7 +13,10 @@
             <el-form-item label="Nomor HP" prop="phoneNumber">
                 <el-input v-model="form.phoneNumber" type="tel" placeholder="Masukkan Nomor HP Mitra" />
             </el-form-item>
-            <el-form-item required label="Nomor Rekening" prop="accountNumber">
+            <el-form-item label="Email" prop="email">
+                <el-input v-model="form.email" type="email" placeholder="Masukkan Email Mitra" />
+            </el-form-item>
+            <el-form-item label="Nomor Rekening" prop="accountNumber">
                 <el-input v-model="form.accountNumber" placeholder="Masukkan Nomor Rekening" />
             </el-form-item>
             <el-form-item required label="Tahun Mitra" prop="year">
@@ -41,6 +44,7 @@ const initialState = {
     nik: "",
     address: "",
     phoneNumber: "",
+    email: "",
     accountNumber: "",
     year: "",
 };
@@ -68,13 +72,7 @@ const rules = reactive<FormRules<any>>({
             trigger: "blur",
         },
     ],
-    accountNumber: [
-        {
-            required: true,
-            message: "Nomor Rekening perlu terisi",
-            trigger: "blur",
-        },
-    ],
+    email: [{ type: "email", message: "Format email tidak valid", trigger: "blur" }],
     year: [
         {
             required: true,
@@ -120,6 +118,7 @@ const update = async (formEl: FormInstance | undefined) => {
             const { data, message } = await updatePartner(props.id, {
                 ...form,
                 phoneNumber: form.phoneNumber.trim() || null,
+                email: form.email.trim() || null,
             });
             feedback.value = {
                 title: "Success",
@@ -148,6 +147,7 @@ watch(() => props.id, async (newId) => {
         form.nik = data.nik;
         form.address = data.address;
         form.phoneNumber = data.phoneNumber ?? "";
+        form.email = data.email ?? "";
         form.accountNumber = data.accountNumber;
         form.year = data.year;
     }

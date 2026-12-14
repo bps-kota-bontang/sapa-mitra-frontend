@@ -12,6 +12,9 @@
     <el-form-item label="Nomor HP" prop="phoneNumber">
       <el-input v-model="form.phoneNumber" type="tel" placeholder="Masukkan Nomor HP Partner" />
     </el-form-item>
+    <el-form-item label="Email" prop="email">
+      <el-input v-model="form.email" type="email" placeholder="Masukkan Email Partner" />
+    </el-form-item>
     <el-form-item required label="Nomor Rekening" prop="accountNumber">
       <el-input v-model="form.accountNumber" placeholder="Masukkan Nomor Rekening Partner" />
     </el-form-item>
@@ -55,6 +58,7 @@ const rules = reactive<FormRules<any>>({
       trigger: "blur",
     },
   ],
+  email: [{ type: "email", message: "Format email tidak valid", trigger: "blur" }],
   accountNumber: [
     {
       required: true,
@@ -76,6 +80,7 @@ const initialState = {
   nik: "",
   address: "",
   phoneNumber: "",
+  email: "",
   accountNumber: "",
   year: "",
 };
@@ -108,6 +113,7 @@ const submit = async (formEl: FormInstance | undefined) => {
       const { data, message } = await createPartner({
         ...form,
         phoneNumber: form.phoneNumber.trim() || null,
+        email: form.email.trim() || null,
       });
       feedback.value = {
         title: "Success",
