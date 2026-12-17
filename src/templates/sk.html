@@ -1,27 +1,166 @@
-<div style="font-family: Arial, sans-serif; color: #111; padding: 32px; font-size: 12px;">
-  <p style="text-align:center; font-weight:bold; font-size:16px; line-height:1.5; margin:0 0 4px;">SURAT KEPUTUSAN</p>
-  <p style="text-align:center; font-weight:bold; font-size:14px; line-height:1.5; margin:0 0 4px;">{{number}}</p>
-  <p style="text-align:center; margin:0 0 28px;">TENTANG<br><strong>PETUGAS KEGIATAN {{uppercase mainActivityName}}</strong></p>
-  <p style="text-align:justify; line-height:1.6;">Pada tanggal {{dateText}}, ditetapkan petugas untuk melaksanakan kegiatan <strong>{{mainActivityName}}</strong> tahun {{year}}, dengan daftar sebagai berikut:</p>
-  <table style="width:100%; border-collapse:collapse; margin-top:16px; font-size:11px;">
-    <thead><tr>
-      <th style="border:1px solid #222; padding:7px; width:35px; text-align:center;">No.</th>
-      <th style="border:1px solid #222; padding:7px; text-align:left;">Nama</th>
-      <th style="border:1px solid #222; padding:7px; text-align:left;">Jabatan</th>
-      <th style="border:1px solid #222; padding:7px; text-align:left;">Posisi</th>
-      <th style="border:1px solid #222; padding:7px; text-align:right;">Rate Honor</th>
-    </tr></thead>
+<div style="font-family: Arial, sans-serif; color: #111; font-size: 11pt; line-height: 1.45;">
+  <header style="text-align: center; margin: 0 0 24px;">
+    <p style="font-weight: bold; font-size: 14pt; margin: 0 0 22px;">BADAN PUSAT STATISTIK {{uppercase officeName}}</p>
+    <p style="font-size: 13pt; margin: 0;">
+      KEPUTUSAN KEPALA BADAN PUSAT STATISTIK {{uppercase officeName}}<br>
+      NOMOR {{numberText}}<br>
+      TENTANG
+    </p>
+    <p style="font-weight: bold; font-size: 13pt; margin: 12px 0 0;">
+      PETUGAS LAPANGAN KEGIATAN {{uppercase mainActivityName}}<br>
+      BADAN PUSAT STATISTIK {{uppercase officeName}}<br>
+      TAHUN ANGGARAN {{year}}
+    </p>
+  </header>
+
+  <p style="text-align: center; font-weight: bold; margin: 0 0 20px;">
+    KEPALA BADAN PUSAT STATISTIK {{uppercase officeName}},
+  </p>
+
+  <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
     <tbody>
-      {{#each staff}}
       <tr>
-        <td style="border:1px solid #222; padding:7px; text-align:center;">{{inc @index}}</td>
-        <td style="border:1px solid #222; padding:7px;">{{name}}{{#if activityName}}<br><small>{{activityName}}</small>{{/if}}</td>
-        <td style="border:1px solid #222; padding:7px;">{{title}}</td>
-        <td style="border:1px solid #222; padding:7px;">{{positionLabel}}</td>
-        <td style="border:1px solid #222; padding:7px; text-align:right;">{{honorRateText}}</td>
+        <td style="width: 105px; vertical-align: top;">Menimbang</td>
+        <td style="width: 14px; vertical-align: top;">:</td>
+        <td style="text-align: justify;">
+          bahwa untuk kelancaran pelaksanaan kegiatan {{mainActivityName}} Tahun {{year}}, perlu menetapkan
+          Keputusan Kepala Badan Pusat Statistik {{officeName}} tentang Petugas Lapangan kegiatan {{mainActivityName}}
+          Tahun {{year}} di lingkungan Badan Pusat Statistik {{officeName}} Tahun Anggaran {{year}};
+        </td>
       </tr>
-      {{/each}}
+      <tr>
+        <td style="vertical-align: top; padding-top: 8px;">Mengingat</td>
+        <td style="vertical-align: top; padding-top: 8px;">:</td>
+        <td style="padding-top: 8px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tbody>
+              {{#each considering}}
+              <tr>
+                <td style="width: 24px; vertical-align: top;">{{inc @index}}.</td>
+                <td style="text-align: justify; padding-bottom: 6px;">{{this}}</td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="vertical-align: top; padding-top: 8px;">Memperhatikan</td>
+        <td style="vertical-align: top; padding-top: 8px;">:</td>
+        <td style="text-align: justify; padding-top: 8px;">{{budgetReference}}</td>
+      </tr>
     </tbody>
   </table>
-  <p style="margin-top:28px; text-align:right; line-height:1.6;">{{dateText}}<br>Pejabat yang menetapkan,<br><br><br><strong>____________________________</strong></p>
+
+  <div style="page-break-before: always; break-before: page; padding-top: 4px;">
+    <p style="text-align: center; font-weight: bold; font-size: 13pt; margin: 0 0 24px;">MEMUTUSKAN</p>
+    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+      <tbody>
+        <tr>
+          <td style="width: 105px; vertical-align: top;">Menetapkan</td>
+          <td style="width: 14px; vertical-align: top;">:</td>
+          <td style="text-align: justify; text-transform: uppercase; font-weight: bold;">
+            KEPUTUSAN KEPALA BADAN PUSAT STATISTIK {{officeName}} TENTANG PETUGAS LAPANGAN KEGIATAN
+            {{mainActivityName}} TAHUN {{year}};
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top; padding-top: 10px;">KESATU</td>
+          <td style="vertical-align: top; padding-top: 10px;">:</td>
+          <td style="text-align: justify; padding-top: 10px;">
+            Membentuk Petugas Lapangan Kegiatan {{mainActivityName}} Tahun {{year}}, dengan susunan petugas
+            sebagaimana tersebut dalam Lampiran Keputusan ini;
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top; padding-top: 8px;">KEDUA</td>
+          <td style="vertical-align: top; padding-top: 8px;">:</td>
+          <td style="text-align: justify; padding-top: 8px;">
+            Masa kerja Petugas Lapangan Kegiatan {{mainActivityName}} Tahun {{year}} sebagaimana dimaksud
+            pada Diktum KESATU terhitung sejak ditetapkannya Keputusan ini;
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top; padding-top: 8px;">KETIGA</td>
+          <td style="vertical-align: top; padding-top: 8px;">:</td>
+          <td style="text-align: justify; padding-top: 8px;">
+            Pembiayaan untuk pelaksanaan Keputusan ini dibebankan kepada {{budgetReference}}
+            Tahun Anggaran {{year}};
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top; padding-top: 8px;">KEEMPAT</td>
+          <td style="vertical-align: top; padding-top: 8px;">:</td>
+          <td style="text-align: justify; padding-top: 8px;">
+            Keputusan ini mulai berlaku pada tanggal ditetapkan, dengan ketentuan apabila di kemudian hari
+            terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="width: 48%; margin: 36px 0 0 auto; line-height: 1.5;">
+      <p style="margin: 0;">Ditetapkan di : {{officeCity}}</p>
+      <p style="margin: 0 0 2px;">Pada Tanggal : {{dateText}}</p>
+      <p style="margin: 0;">KEPALA BADAN PUSAT STATISTIK {{officeName}}</p>
+      <div style="height: 70px;"></div>
+      <p style="margin: 0; font-weight: bold; text-decoration: underline;">{{headName}}</p>
+      <p style="margin: 0;">NIP {{headNip}}</p>
+    </div>
+  </div>
+
+  <div style="page-break-before: always; break-before: page; padding-top: 4px;">
+    <div style="width: 54%; margin: 0 0 26px auto; line-height: 1.35;">
+      <p style="margin: 0;">LAMPIRAN</p>
+      <p style="margin: 0;">KEPUTUSAN KEPALA BADAN PUSAT STATISTIK {{uppercase officeName}}</p>
+      <p style="margin: 0;">NOMOR {{numberText}}</p>
+      <p style="margin: 0;">TENTANG</p>
+      <p style="margin: 0;">PETUGAS LAPANGAN KEGIATAN {{uppercase mainActivityName}} TAHUN {{year}}</p>
+    </div>
+
+    <header style="text-align: center; font-weight: bold; margin: 0 0 12px;">
+      <p style="margin: 0;">DAFTAR PETUGAS LAPANGAN KEGIATAN {{uppercase mainActivityName}}</p>
+      <p style="margin: 0;">BADAN PUSAT STATISTIK {{uppercase officeName}}</p>
+      <p style="margin: 0;">TAHUN ANGGARAN {{year}}</p>
+    </header>
+
+    <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10pt;">
+      <thead>
+        <tr style="font-weight: bold; text-align: center;">
+          <th style="border: 1px solid #222; padding: 6px; width: 34px;">No</th>
+          <th style="border: 1px solid #222; padding: 6px;">Nama</th>
+          <th style="border: 1px solid #222; padding: 6px;">Jabatan</th>
+          <th style="border: 1px solid #222; padding: 6px;">Bertugas Sebagai</th>
+          <th style="border: 1px solid #222; padding: 6px;">Honorarium ({{honorActivityNames}})</th>
+        </tr>
+        <tr style="font-weight: bold; text-align: center;">
+          <th style="border: 1px solid #222; padding: 4px;">(1)</th>
+          <th style="border: 1px solid #222; padding: 4px;">(2)</th>
+          <th style="border: 1px solid #222; padding: 4px;">(3)</th>
+          <th style="border: 1px solid #222; padding: 4px;">(4)</th>
+          <th style="border: 1px solid #222; padding: 4px;">(5)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each staff}}
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
+          <td style="border: 1px solid #222; padding: 6px; text-align: center;">{{inc @index}}.</td>
+          <td style="border: 1px solid #222; padding: 6px;">{{name}}</td>
+          <td style="border: 1px solid #222; padding: 6px;">{{title}}</td>
+          <td style="border: 1px solid #222; padding: 6px; text-align: center;">{{positionsText}}</td>
+          <td style="border: 1px solid #222; padding: 6px; text-align: center;">{{honorRatesText}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div style="width: 48%; margin: 28px 0 0 auto; line-height: 1.5; page-break-inside: avoid; break-inside: avoid;">
+      <p style="margin: 0;">Ditetapkan di : {{officeCity}}</p>
+      <p style="margin: 0 0 2px;">Pada Tanggal : {{dateText}}</p>
+      <p style="margin: 0;">KEPALA BADAN PUSAT STATISTIK {{officeName}}</p>
+      <div style="height: 70px;"></div>
+      <p style="margin: 0; font-weight: bold; text-decoration: underline;">{{headName}}</p>
+      <p style="margin: 0;">NIP {{headNip}}</p>
+    </div>
+  </div>
 </div>

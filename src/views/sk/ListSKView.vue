@@ -130,6 +130,7 @@ import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "elem
 import Handlebars from "handlebars";
 import html2pdf from "html2pdf.js/src";
 import { createSK, deleteSK, getSKs, syncSKStaff, updateSK } from "@/api/skApi";
+import { getSKConfiguration } from "@/api/configurationApi";
 import { getMainActivities } from "@/api/mainActivityApi";
 import type { MainActivity } from "@/types/mainActivity";
 import type { SKActivityHonorRate, SKDocument, SKPosition, SKStaff } from "@/types/sk";
@@ -314,28 +315,57 @@ const formatPartnerHonorRates = (staff: SKStaff) =>
   getHonorRates(staff).map((rate) => formatHonorRate(rate.honorRate, rate.unit)).join(" dan ");
 const sortByStaffCount = (a: SKDocument, b: SKDocument) => (a.staff?.length ?? 0) - (b.staff?.length ?? 0);
 const downloadPdf = async (record: SKDocument) => {
-  const template = Handlebars.compile(skTemplate);
-  Handlebars.registerHelper("uppercase", (value: string) => value?.toLocaleUpperCase("id-ID") ?? "");
-  Handlebars.registerHelper("inc", (value: number) => value + 1);
-  const dateText = formatDate(record.date);
-  const staff = record.staff.map((person) => ({
-    ...person,
-    positionLabel: person.honorRates[0] ? positionLabel(person.honorRates[0].position) : "",
-    honorRatesText: person.honorRates.map((rate) => formatHonorRate(rate.honorRate, rate.unit)).join(" dan "),
-    activityRates: getHonorRates(person).map((rate) => ({
-      ...rate,
-      positionLabel: positionLabel(rate.position),
-      honorRateText: formatHonorRate(rate.honorRate, rate.unit),
-    })),
-  }));
-  const html = template({ ...record, dateText, staff });
-  await html2pdf().set({
-    margin: [10, 12, 10, 12],
-    filename: `SK-${record.number.replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`,
-    image: { type: "jpeg", quality: 0.98 },
-    html2canvas: { scale: 1.5, useCORS: true, backgroundColor: "#ffffff" },
-    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-  }).from(html).save();
+  try {
+    const { data } = await getSKConfiguration();
+    const configuration = data?.value;
+    if (
+      !configuration?.headName ||
+      !configuration?.headNip ||
+      !configuration?.considering?.length ||
+      !configuration?.budgetReference ||
+      !configuration?.appRegion
+    ) {
+      ElMessage.error("Lengkapi konfigurasi SK, termasuk Kepala Satker, dasar hukum, dan DIPA, sebelum mencetak.");
+      return;
+    }
+
+    const template = Handlebars.compile(skTemplate);
+    Handlebars.registerHelper("uppercase", (value: string) => value?.toLocaleUpperCase("id-ID") ?? "");
+    Handlebars.registerHelper("inc", (value: number) => value + 1);
+    const dateText = formatDate(record.date);
+    const staff = record.staff.map((person) => {
+      const rates = person.honorRates;
+      const positionsText = [...new Set(rates.map((rate) => positionLabel(rate.position)))].join(" dan ");
+      return {
+        ...person,
+        positionsText,
+        honorRatesText: rates.map((rate) => formatHonorRate(rate.honorRate, rate.unit)).join(" dan "),
+      };
+    });
+    const activityNames = [...new Set(record.staff.flatMap((person) =>
+      getHonorRates(person).map((rate) => rate.activityName),
+    ))];
+    const numberText = /tahun/i.test(record.number) ? record.number : `${record.number} TAHUN ${record.year}`;
+    const html = template({
+      ...record,
+      ...configuration,
+      officeName: configuration.appRegion,
+      officeCity: configuration.appRegion.replace(/^(Kota|Kabupaten)\s+/i, ""),
+      dateText,
+      numberText,
+      honorActivityNames: activityNames.length ? activityNames.join(" dan ") : record.mainActivityName,
+      staff,
+    });
+    await html2pdf().set({
+      margin: [10, 12, 10, 12],
+      filename: `SK-${record.number.replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 1.5, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    }).from(html).save();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "Gagal mencetak SK");
+  }
 };
 
 onMounted(load);

@@ -62,3 +62,21 @@ export const getRate = async () => {
 
     return result;
 };
+
+export const getSKConfiguration = async () => {
+    const auth = useAuthStore();
+
+    const response = await fetch(`${BASE_URL}/v1/configurations/sk`, {
+        headers: {
+            "Authorization": `Bearer ${auth.token}`,
+        },
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message)
+    }
+
+    return result;
+};
