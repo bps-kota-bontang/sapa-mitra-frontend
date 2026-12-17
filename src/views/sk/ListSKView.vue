@@ -45,7 +45,7 @@
         <div class="staff-heading">
           <div>
             <h2>Daftar Petugas <el-tag>{{ form.staff.length }}</el-tag></h2>
-            <p>Hasil sinkron hanya satu baris per nama; jika muncul pada beberapa SPK/kegiatan, data terbaru yang dipakai. Petugas juga dapat ditambahkan manual.</p>
+            <p>Hasil sinkron menggabungkan kegiatan per mitra. Untuk kegiatan yang berulang di beberapa periode, rate tertinggi yang dipakai. Petugas juga dapat ditambahkan manual.</p>
           </div>
           <div class="staff-actions">
             <el-button :disabled="!form.mainActivityId" :loading="syncing" @click="syncStaff">Sinkronkan SPK</el-button>
@@ -57,14 +57,29 @@
           <el-table-column prop="title" label="Jabatan" min-width="150" sortable>
             <template #default="{ row }">{{ row.title }}</template>
           </el-table-column>
-          <el-table-column prop="activityName" label="Kegiatan" min-width="200" sortable>
-            <template #default="{ row }">{{ row.source === 'PARTNER' ? row.activityName : '—' }}</template>
+          <el-table-column label="Kegiatan" min-width="200">
+            <template #default="{ row }">
+              <template v-if="row.source === 'PARTNER'">
+                <div v-for="rate in getHonorRates(row)" :key="rate.activityId">{{ rate.activityName }}</div>
+              </template>
+              <span v-else>—</span>
+            </template>
           </el-table-column>
-          <el-table-column prop="position" label="Posisi" width="170" sortable>
-            <template #default="{ row }">{{ positionLabel(row.position) }}</template>
+          <el-table-column label="Posisi" width="170">
+            <template #default="{ row }">
+              <template v-if="row.source === 'PARTNER'">
+                <div v-for="rate in getHonorRates(row)" :key="rate.activityId">{{ positionLabel(rate.position) }}</div>
+              </template>
+              <span v-else>{{ row.honorRates[0] ? positionLabel(row.honorRates[0].position) : "—" }}</span>
+            </template>
           </el-table-column>
           <el-table-column prop="honorRate" label="Rate Honor" width="170" align="right" sortable>
-            <template #default="{ row }">{{ formatRate(row.honorRate) }}</template>
+            <template #default="{ row }">
+              <template v-if="row.source === 'PARTNER'">
+                <span>{{ formatPartnerHonorRates(row) }}</span>
+              </template>
+              <span v-else>{{ formatHonorRate(row.honorRates[0]?.honorRate, row.honorRates[0]?.unit) }}</span>
+            </template>
           </el-table-column>
           <el-table-column prop="source" label="Sumber" width="130" sortable>
             <template #default="{ row }"><el-tag :type="row.source === 'PARTNER' ? 'success' : 'info'">{{ row.source === 'PARTNER' ? 'SPK' : 'Manual' }}</el-tag></template>
@@ -88,14 +103,17 @@
       <el-form ref="manualFormRef" :model="manualForm" :rules="manualRules" label-position="top">
         <el-form-item label="Nama" prop="name"><el-input v-model="manualForm.name" maxlength="200" /></el-form-item>
         <el-form-item label="Jabatan" prop="title"><el-input v-model="manualForm.title" maxlength="150" placeholder="Masukkan jabatan" /></el-form-item>
-        <el-form-item label="Posisi" prop="position">
+        <el-form-item v-if="manualIndex === null || form.staff[manualIndex]?.source === 'MANUAL'" label="Posisi" prop="position">
           <el-select v-model="manualForm.position" placeholder="Pilih posisi">
             <el-option v-for="option in positionOptions" :key="option.value" :label="option.label" :value="option.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="Rate Honor (opsional)" prop="honorRate">
+        <el-form-item v-if="manualIndex === null || form.staff[manualIndex]?.source === 'MANUAL'" label="Satuan" prop="unit">
+          <el-input v-model="manualForm.unit" maxlength="80" placeholder="Contoh: BS atau Dokumen" />
+        </el-form-item>
+        <el-form-item v-if="manualIndex === null || form.staff[manualIndex]?.source === 'MANUAL'" label="Rate Honor (opsional)" prop="honorRate">
           <el-input-number v-model="manualForm.honorRate" :min="0" :precision="0" :controls="false" clearable placeholder="Kosongkan jika tidak ada" />
-          <small class="hint">Nilai kosong disimpan sebagai null, bukan 0.</small>
+          <small class="hint">Rate yang diisi disimpan sebagai satu elemen dalam array honor.</small>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -114,7 +132,7 @@ import html2pdf from "html2pdf.js/src";
 import { createSK, deleteSK, getSKs, syncSKStaff, updateSK } from "@/api/skApi";
 import { getMainActivities } from "@/api/mainActivityApi";
 import type { MainActivity } from "@/types/mainActivity";
-import type { SKDocument, SKPosition, SKStaff } from "@/types/sk";
+import type { SKActivityHonorRate, SKDocument, SKPosition, SKStaff } from "@/types/sk";
 import skTemplate from "@/templates/sk.html?raw";
 
 type StaffRow = SKStaff & { rowKey: string };
@@ -130,11 +148,11 @@ const formRef = ref<FormInstance>();
 const manualFormRef = ref<FormInstance>();
 const manualIndex = ref<number | null>(null);
 const form = reactive<{ mainActivityId: string; number: string; date: string; staff: StaffRow[] }>({ mainActivityId: "", number: "", date: "", staff: [] });
-const manualForm = reactive<{ name: string; title: string; position: SKPosition | ""; honorRate: number | null }>({ name: "", title: "", position: "", honorRate: null });
+const manualForm = reactive<{ name: string; title: string; position: SKPosition | ""; unit: string; honorRate: number | null }>({ name: "", title: "", position: "", unit: "", honorRate: null });
 const positionOptions: { value: SKPosition; label: string }[] = [
-  { value: "PENDATAAN", label: "Petugas Pendataan" },
-  { value: "PEMERIKSAAN", label: "Petugas Pemeriksaan" },
-  { value: "PENGOLAHAN", label: "Petugas Pengolahan" },
+  { value: "ENUMERATION", label: "PENDATAAN" },
+  { value: "SUPERVISION", label: "PEMERIKSAAN" },
+  { value: "PROCESSING", label: "PENGOLAHAN" },
 ];
 const rules: FormRules = {
   mainActivityId: [{ required: true, message: "Pilih Kegiatan Utama", trigger: "change" }],
@@ -145,6 +163,7 @@ const manualRules: FormRules = {
   name: [{ required: true, whitespace: true, message: "Nama wajib diisi", trigger: "blur" }],
   title: [{ required: true, whitespace: true, message: "Jabatan wajib diisi", trigger: "blur" }],
   position: [{ required: true, message: "Pilih posisi", trigger: "change" }],
+  unit: [{ required: true, whitespace: true, message: "Satuan wajib diisi", trigger: "blur" }],
 };
 
 const load = async () => {
@@ -159,7 +178,7 @@ const load = async () => {
     loading.value = false;
   }
 };
-const asRow = (staff: SKStaff): StaffRow => ({ ...staff, rowKey: `${staff.source}-${staff.partnerNik ?? "manual"}-${staff.activityId ?? crypto.randomUUID()}` });
+const asRow = (staff: SKStaff): StaffRow => ({ ...staff, rowKey: `${staff.source}-${staff.partnerNik ?? crypto.randomUUID()}` });
 const openCreate = () => {
   editing.value = null;
   form.mainActivityId = "";
@@ -199,13 +218,19 @@ const syncStaff = async () => {
 };
 const openAddManual = () => {
   manualIndex.value = null;
-  Object.assign(manualForm, { name: "", title: "", position: "", honorRate: null });
+  Object.assign(manualForm, { name: "", title: "", position: "", unit: "", honorRate: null });
   manualDialogVisible.value = true;
 };
 const editStaff = (index: number) => {
   const staff = form.staff[index];
   manualIndex.value = index;
-  Object.assign(manualForm, { name: staff.name, title: staff.title, position: staff.position, honorRate: staff.honorRate ?? null });
+  Object.assign(manualForm, {
+    name: staff.name,
+    title: staff.title,
+    position: staff.honorRates[0]?.position ?? "",
+    unit: staff.honorRates[0]?.unit ?? "",
+    honorRate: staff.honorRates[0]?.honorRate ?? null,
+  });
   manualDialogVisible.value = true;
 };
 const saveManual = async () => {
@@ -215,13 +240,33 @@ const saveManual = async () => {
     name: manualForm.name.trim(),
     title: manualForm.title.trim(),
     position: manualForm.position,
-    honorRate: manualForm.honorRate === null ? null : Number(manualForm.honorRate),
+    unit: manualForm.unit.trim(),
   };
   if (manualIndex.value === null) {
-    form.staff.push(asRow({ source: "MANUAL", ...values }));
+    form.staff.push(asRow({
+      source: "MANUAL",
+      name: values.name,
+      title: values.title,
+      honorRates: [{
+        position: values.position,
+        unit: values.unit,
+        ...(manualForm.honorRate === null ? {} : { honorRate: Number(manualForm.honorRate) }),
+      }],
+    }));
   } else {
     const existing = form.staff[manualIndex.value];
-    form.staff.splice(manualIndex.value, 1, { ...existing, ...values });
+    form.staff.splice(manualIndex.value, 1, existing.source === "PARTNER"
+      ? { ...existing, name: values.name, title: values.title }
+      : {
+          ...existing,
+        name: values.name,
+        title: values.title,
+        honorRates: [{
+          position: values.position,
+          unit: values.unit,
+          ...(manualForm.honorRate === null ? {} : { honorRate: Number(manualForm.honorRate) }),
+        }],
+        });
   }
   manualDialogVisible.value = false;
 };
@@ -235,7 +280,7 @@ const save = async () => {
       mainActivityId: form.mainActivityId,
       number: form.number.trim(),
       date: form.date,
-      staff: form.staff.map(({ rowKey: _rowKey, ...staff }) => ({ ...staff, honorRate: staff.honorRate ?? null })),
+      staff: form.staff.map(({ rowKey: _rowKey, ...staff }) => staff),
     };
     if (editing.value) await updateSK(editing.value._id, payload);
     else await createSK(payload);
@@ -261,6 +306,12 @@ const remove = async (record: SKDocument) => {
 const positionLabel = (position: SKPosition) => positionOptions.find((item) => item.value === position)?.label ?? position;
 const formatDate = (date: string | Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(date));
 const formatRate = (rate: number | null | undefined) => rate === null || rate === undefined ? "—" : new Intl.NumberFormat("id-ID").format(rate);
+const formatHonorRate = (rate: number | null | undefined, unit?: string) =>
+  rate === null || rate === undefined ? "—" : `Rp${formatRate(rate)},-/${unit ?? ""}`;
+const getHonorRates = (staff: SKStaff): SKActivityHonorRate[] => staff.honorRates
+  .filter((rate): rate is SKActivityHonorRate => "activityId" in rate);
+const formatPartnerHonorRates = (staff: SKStaff) =>
+  getHonorRates(staff).map((rate) => formatHonorRate(rate.honorRate, rate.unit)).join(" dan ");
 const sortByStaffCount = (a: SKDocument, b: SKDocument) => (a.staff?.length ?? 0) - (b.staff?.length ?? 0);
 const downloadPdf = async (record: SKDocument) => {
   const template = Handlebars.compile(skTemplate);
@@ -269,8 +320,13 @@ const downloadPdf = async (record: SKDocument) => {
   const dateText = formatDate(record.date);
   const staff = record.staff.map((person) => ({
     ...person,
-    positionLabel: positionLabel(person.position),
-    honorRateText: formatRate(person.honorRate),
+    positionLabel: person.honorRates[0] ? positionLabel(person.honorRates[0].position) : "",
+    honorRatesText: person.honorRates.map((rate) => formatHonorRate(rate.honorRate, rate.unit)).join(" dan "),
+    activityRates: getHonorRates(person).map((rate) => ({
+      ...rate,
+      positionLabel: positionLabel(rate.position),
+      honorRateText: formatHonorRate(rate.honorRate, rate.unit),
+    })),
   }));
   const html = template({ ...record, dateText, staff });
   await html2pdf().set({
