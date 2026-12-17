@@ -3,9 +3,22 @@
     <div class="page-heading">
       <div>
         <h1>Kegiatan Utama</h1>
-        <p>Kelola Kegiatan Utama berdasarkan tahun dan tim. Master dapat digunakan bersama beberapa tim.</p>
+        <p>Kelola Kegiatan Utama berdasarkan tahun dan tim. CSV: ID kosong menambah data; isi ID untuk memperbarui. Pisahkan beberapa tim dengan |.</p>
       </div>
-      <el-button type="primary" @click="openCreate">Tambah Kegiatan Utama</el-button>
+      <div class="page-actions">
+        <el-button type="success" @click="downloadMaster"><el-icon><Download /></el-icon>Unduh Master</el-button>
+        <el-button @click="downloadTemplate">Template Upload</el-button>
+        <el-upload
+          :http-request="uploadMainActivity"
+          accept=".csv,text/csv"
+          :show-file-list="false"
+          :on-success="handleUploadSuccess"
+          :on-error="handleUploadError"
+        >
+          <el-button><el-icon><Upload /></el-icon>Unggah CSV</el-button>
+        </el-upload>
+        <el-button type="primary" @click="openCreate">Tambah Kegiatan Utama</el-button>
+      </div>
     </div>
 
     <el-table v-loading="loading" :data="items" row-key="_id" stripe>
@@ -64,10 +77,13 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, reactive, ref } from "vue";
-import { ElMessage, type FormInstance, type FormRules } from "element-plus";
-import { createMainActivity, deleteMainActivity, getMainActivities, updateMainActivity } from "@/api/mainActivityApi";
+import { ElMessage, type FormInstance, type FormRules, type UploadRequestOptions } from "element-plus";
+import { Download, Upload } from "@element-plus/icons-vue";
+import { createMainActivity, deleteMainActivity, downloadMainActivityMaster, downloadMainActivityTemplate, getMainActivities, updateMainActivity } from "@/api/mainActivityApi";
 import type { MainActivity } from "@/types/mainActivity";
 import { useUserStore } from "@/stores/user";
+import { useAuthStore } from "@/stores/auth";
+import { BASE_URL } from "@/api/api";
 import { teams } from "@/utils/constant";
 import type { Team } from "@/types/user";
 
@@ -79,7 +95,9 @@ const dialogVisible = ref(false);
 const formRef = ref<FormInstance>();
 const editing = ref<MainActivityRow | null>(null);
 const user = useUserStore();
+const auth = useAuthStore();
 const isTu = computed(() => user.team === "TU");
+const uploadUrl = `${BASE_URL}/v1/main-activities/upload`;
 const form = reactive<{ name: string; year: number; team: Team[] }>({ name: "", year: new Date().getFullYear(), team: [] });
 const rules: FormRules = {
   name: [{ required: true, whitespace: true, message: "Nama Kegiatan Utama wajib diisi", trigger: "blur" }],
@@ -159,12 +177,62 @@ const remove = async (row: MainActivityRow) => {
   }
 };
 
+const downloadMaster = async () => {
+  try {
+    await downloadMainActivityMaster();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "Gagal mengunduh master Kegiatan Utama");
+  }
+};
+
+const downloadTemplate = async () => {
+  try {
+    await downloadMainActivityTemplate();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : "Gagal mengunduh template");
+  }
+};
+
+const handleUploadSuccess = async (response: { message?: string }) => {
+  ElMessage.success(response.message ?? "Master Kegiatan Utama berhasil diunggah");
+  await refresh();
+};
+
+const handleUploadError = (error: Error) => {
+  ElMessage.error(error.message || "Gagal mengunggah master Kegiatan Utama");
+};
+
+const uploadMainActivity = async (options: UploadRequestOptions) => {
+  const formData = new FormData();
+  formData.append("file", options.file);
+  let status = 0;
+  try {
+    const response = await fetch(uploadUrl, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${auth.token}` },
+      body: formData,
+    });
+    status = response.status;
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message ?? "Gagal mengunggah master Kegiatan Utama");
+    options.onSuccess(result);
+  } catch (error) {
+    const uploadError = Object.assign(
+      error instanceof Error ? error : new Error("Gagal mengunggah master Kegiatan Utama"),
+      { status, method: "POST", url: uploadUrl },
+    );
+    options.onError(uploadError);
+  }
+};
+
 onMounted(refresh);
 </script>
 
 <style scoped>
 .main-activity-page { padding: 8px 4px; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.page-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.page-actions :deep(.el-upload) { display: inline-flex; }
 .page-heading h1 { margin: 0 0 6px; font-size: 24px; }
 .page-heading p, .field-hint { color: var(--el-text-color-secondary); }
 .page-heading p { margin: 0; }

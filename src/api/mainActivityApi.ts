@@ -35,3 +35,29 @@ export const updateMainActivity = async (id: string, payload: Partial<MainActivi
 
 export const deleteMainActivity = async (id: string) =>
   request(`/${id}`, { method: "DELETE" });
+
+const downloadCsv = async (path: string, filename: string, method: "GET" | "POST" = "GET") => {
+  const auth = useAuthStore();
+  const response = await fetch(`${BASE_URL}/v1/main-activities${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${auth.token}` },
+  });
+  if (!response.ok) {
+    const result = await response.json();
+    throw new Error(result.message);
+  }
+  const url = window.URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(link);
+};
+
+export const downloadMainActivityMaster = async () =>
+  downloadCsv("/download", "Master Kegiatan Utama.csv");
+
+export const downloadMainActivityTemplate = async () =>
+  downloadCsv("/template", "Template Kegiatan Utama.csv", "POST");
