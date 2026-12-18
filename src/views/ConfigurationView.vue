@@ -58,9 +58,6 @@
           <el-form-item label="Nama Kepala Satker" required prop="headName">
             <el-input v-model="formSK.headName" placeholder="Masukkan nama penandatangan SK" />
           </el-form-item>
-          <el-form-item label="NIP Kepala Satker" required prop="headNip">
-            <el-input v-model="formSK.headNip" placeholder="Masukkan NIP penandatangan SK" />
-          </el-form-item>
         </div>
         <el-form-item label="Mengingat — dasar hukum (satu per baris)" required prop="consideringText">
           <el-input v-model="formSK.consideringText" type="textarea" :rows="7"
@@ -146,7 +143,6 @@ const initialStateRate = {
 
 const initialStateSK = {
   headName: "",
-  headNip: "",
   consideringText: "",
   budgetReference: "",
 };
@@ -201,7 +197,6 @@ const rulesRate = reactive<FormRules<any>>({
 
 const rulesSK = reactive<FormRules<any>>({
   headName: [{ required: true, whitespace: true, message: "Nama Kepala Satker perlu terisi", trigger: "blur" }],
-  headNip: [{ required: true, whitespace: true, message: "NIP Kepala Satker perlu terisi", trigger: "blur" }],
   consideringText: [{ required: true, whitespace: true, message: "Dasar hukum perlu terisi", trigger: "blur" }],
   budgetReference: [{ required: true, whitespace: true, message: "Dasar anggaran perlu terisi", trigger: "blur" }],
 });
@@ -298,7 +293,6 @@ const fetchDataSK = async () => {
     if (value) {
       Object.assign(formSK, {
         headName: value.headName ?? "",
-        headNip: value.headNip ?? "",
         consideringText: Array.isArray(value.considering) ? value.considering.join("\n") : "",
         budgetReference: value.budgetReference ?? "",
       });
@@ -318,7 +312,6 @@ const saveSK = async () => {
   try {
     const { message } = await createConfiguration({
       headName: formSK.headName.trim(),
-      headNip: formSK.headNip.trim(),
       considering: formSK.consideringText.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
       budgetReference: formSK.budgetReference.trim(),
     }, "SK");
