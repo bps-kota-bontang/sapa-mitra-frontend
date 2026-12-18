@@ -305,6 +305,11 @@ const remove = async (record: SKDocument) => {
   }
 };
 const positionLabel = (position: SKPosition) => positionOptions.find((item) => item.value === position)?.label ?? position;
+const skPositionLabel = (position: SKPosition) => ({
+  ENUMERATION: "Pencacah",
+  SUPERVISION: "Pemeriksa",
+  PROCESSING: "Pengolah",
+})[position];
 const formatDate = (date: string | Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(date));
 const formatRate = (rate: number | null | undefined) => rate === null || rate === undefined ? "—" : new Intl.NumberFormat("id-ID").format(rate);
 const formatHonorRate = (rate: number | null | undefined, unit?: string) =>
@@ -320,7 +325,6 @@ const downloadPdf = async (record: SKDocument) => {
     const configuration = data?.value;
     if (
       !configuration?.headName ||
-      !configuration?.headNip ||
       !configuration?.considering?.length ||
       !configuration?.budgetReference ||
       !configuration?.appRegion
@@ -335,29 +339,26 @@ const downloadPdf = async (record: SKDocument) => {
     const dateText = formatDate(record.date);
     const staff = record.staff.map((person) => {
       const rates = person.honorRates;
-      const positionsText = [...new Set(rates.map((rate) => positionLabel(rate.position)))].join(" dan ");
+      const positionsText = [...new Set(rates.map((rate) => skPositionLabel(rate.position)))].join(" dan ");
       return {
         ...person,
         positionsText,
         honorRatesText: rates.map((rate) => formatHonorRate(rate.honorRate, rate.unit)).join(" dan "),
       };
     });
-    const activityNames = [...new Set(record.staff.flatMap((person) =>
-      getHonorRates(person).map((rate) => rate.activityName),
-    ))];
     const numberText = /tahun/i.test(record.number) ? record.number : `${record.number} TAHUN ${record.year}`;
     const html = template({
       ...record,
       ...configuration,
       officeName: configuration.appRegion,
       officeCity: configuration.appRegion.replace(/^(Kota|Kabupaten)\s+/i, ""),
+      logoUrl: `${import.meta.env.BASE_URL}bps-logo.svg`,
       dateText,
       numberText,
-      honorActivityNames: activityNames.length ? activityNames.join(" dan ") : record.mainActivityName,
       staff,
     });
     await html2pdf().set({
-      margin: [10, 12, 10, 12],
+      margin: [20, 20, 20, 30],
       filename: `SK-${record.number.replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 1.5, useCORS: true, backgroundColor: "#ffffff" },
