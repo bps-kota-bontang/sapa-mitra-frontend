@@ -124,36 +124,36 @@
       <p style="margin: 0;">TAHUN ANGGARAN {{year}}</p>
     </header>
 
-    <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10pt;">
+    <table
+      style="width: 100%; border-collapse: collapse; border-spacing: 0; table-layout: fixed; font-size: 10pt; border: 0.5pt solid #222;">
       <thead>
-        <tr style=" text-align: center;">
-          <th style="border: 1px solid #222; padding: 6px; width: 34px;">No</th>
-          <th style="border: 1px solid #222; padding: 6px;">Nama</th>
-          <th style="border: 1px solid #222; padding: 6px;">Jabatan</th>
-          <th style="border: 1px solid #222; padding: 6px;">Bertugas Sebagai</th>
-          <th style="border: 1px solid #222; padding: 6px;">Honorarium</th>
+        <tr style="text-align: center;">
+          <th style="border: 0.5pt solid #222; padding: 6px; width: 34px;">No</th>
+          <th style="border: 0.5pt solid #222; padding: 6px;">Nama</th>
+          <th style="border: 0.5pt solid #222; padding: 6px;">Jabatan</th>
+          <th style="border: 0.5pt solid #222; padding: 6px;">Bertugas Sebagai</th>
+          <th style="border: 0.5pt solid #222; padding: 6px;">Honorarium</th>
         </tr>
-        <tr style=" text-align: center;">
-          <th style="border: 1px solid #222; padding: 4px;">(1)</th>
-          <th style="border: 1px solid #222; padding: 4px;">(2)</th>
-          <th style="border: 1px solid #222; padding: 4px;">(3)</th>
-          <th style="border: 1px solid #222; padding: 4px;">(4)</th>
-          <th style="border: 1px solid #222; padding: 4px;">(5)</th>
+        <tr style="text-align: center;">
+          <th style="border: 0.5pt solid #222; padding: 4px;">(1)</th>
+          <th style="border: 0.5pt solid #222; padding: 4px;">(2)</th>
+          <th style="border: 0.5pt solid #222; padding: 4px;">(3)</th>
+          <th style="border: 0.5pt solid #222; padding: 4px;">(4)</th>
+          <th style="border: 0.5pt solid #222; padding: 4px;">(5)</th>
         </tr>
       </thead>
       <tbody>
         {{#each staff}}
         <tr style="page-break-inside: avoid; break-inside: avoid;">
-          <td style="border: 1px solid #222; padding: 6px; text-align: center;">{{inc @index}}.</td>
-          <td style="border: 1px solid #222; padding: 6px;">{{name}}</td>
-          <td style="border: 1px solid #222; padding: 6px;">{{title}}</td>
-          <td style="border: 1px solid #222; padding: 6px; text-align: center;">{{positionsText}}</td>
-          <td style="border: 1px solid #222; padding: 6px; text-align: center;">{{honorRatesText}}</td>
+          <td style="border: 0.5pt solid #222; padding: 6px; text-align: center;">{{inc @index}}.</td>
+          <td style="border: 0.5pt solid #222; padding: 6px;">{{name}}</td>
+          <td style="border: 0.5pt solid #222; padding: 6px;">{{title}}</td>
+          <td style="border: 0.5pt solid #222; padding: 6px; text-align: center;">{{positionsText}}</td>
+          <td style="border: 0.5pt solid #222; padding: 6px; text-align: center;">{{honorRatesText}}</td>
         </tr>
         {{/each}}
       </tbody>
     </table>
-
     <div style="width: 48%; margin: 28px 0 0 auto; line-height: 1.5; page-break-inside: avoid; break-inside: avoid;">
       <p style="margin: 0;">Ditetapkan di : {{officeCity}}</p>
       <p style="margin: 0 0 2px;">Pada Tanggal : {{dateText}}</p>
